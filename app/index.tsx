@@ -1,84 +1,84 @@
-import { router } from "expo-router";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import React, { useEffect, useRef } from "react";
+import {
+  Animated,
+  Easing,
+  SafeAreaView,
+  StatusBar,
+  StyleSheet
+} from "react-native";
 
-export default function HomeScreen() {
+export default function SplashScreen() {
+  const router = useRouter();
+  const logoOpacity = useRef(new Animated.Value(0)).current;
+  const taglineOpacity = useRef(new Animated.Value(0)).current;
+  const containerOpacity = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.sequence([
+      Animated.timing(logoOpacity, {
+        toValue: 1,
+        duration: 700,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(taglineOpacity, {
+        toValue: 1,
+        duration: 500,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.delay(900),
+      Animated.timing(containerOpacity, {
+        toValue: 0,
+        duration: 600,
+        easing: Easing.inOut(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]).start(() => {
+      router.replace("/onboarding");
+    });
+  }, [containerOpacity, logoOpacity, router, taglineOpacity]);
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.eyebrow}>PHYSIQUEX</Text>
-      <Text style={styles.title}>Home</Text>
-      <Text style={styles.subtitle}>
-        Premium training dashboard built for progression, nutrition, and performance.
-      </Text>
-
-      <View style={styles.card}>
-        <Text style={styles.cardLabel}>Current Focus</Text>
-        <Text style={styles.cardValue}>Fat Loss Foundation</Text>
-        <Text style={styles.cardSub}>Week 1 • Day 1 ready</Text>
-      </View>
-
-      <Pressable style={styles.button} onPress={() => router.push("/training")}>
-        <Text style={styles.buttonText}>Go to Training</Text>
-      </Pressable>
-    </View>
+    <SafeAreaView style={styles.safe}>
+      <StatusBar barStyle="light-content" />
+      <Animated.View style={[styles.container, { opacity: containerOpacity }]}>
+        <Animated.Text style={[styles.logo, { opacity: logoOpacity }]}>
+          PhysiqueX
+        </Animated.Text>
+        <Animated.Text style={[styles.tagline, { opacity: taglineOpacity }]}>
+          Backed by science
+        </Animated.Text>
+      </Animated.View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  safe: {
+    flex: 1,
+    backgroundColor: "#06080C",
+  },
   container: {
     flex: 1,
-    backgroundColor: "#0A0B0D",
-    padding: 24,
-    justifyContent: "center",
-  },
-  eyebrow: {
-    color: "#2F9BFF",
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 2,
-    marginBottom: 12,
-  },
-  title: {
-    color: "#F6F8FA",
-    fontSize: 36,
-    fontWeight: "800",
-    marginBottom: 10,
-  },
-  subtitle: {
-    color: "#A7B0BA",
-    fontSize: 16,
-    lineHeight: 24,
-    marginBottom: 28,
-  },
-  card: {
-    backgroundColor: "#141A21",
-    borderRadius: 20,
-    padding: 20,
-    marginBottom: 20,
-  },
-  cardLabel: {
-    color: "#A7B0BA",
-    fontSize: 13,
-    marginBottom: 6,
-  },
-  cardValue: {
-    color: "#F6F8FA",
-    fontSize: 24,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
-  cardSub: {
-    color: "#6C7580",
-    fontSize: 14,
-  },
-  button: {
-    backgroundColor: "#2F9BFF",
-    borderRadius: 16,
-    paddingVertical: 16,
     alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+    backgroundColor: "#06080C",
   },
-  buttonText: {
-    color: "#F6F8FA",
-    fontSize: 16,
-    fontWeight: "700",
+  logo: {
+    color: "#F7FAFC",
+    fontSize: 42,
+    fontWeight: "800",
+    letterSpacing: 1.2,
+  },
+  tagline: {
+    marginTop: 14,
+    color: "#91A0B2",
+    fontSize: 14,
+    fontWeight: "600",
+    letterSpacing: 2.2,
+    textTransform: "uppercase",
   },
 });
